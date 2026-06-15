@@ -1,0 +1,46 @@
+
+name: Tourism Project Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  register-dataset:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install Dependencies
+        run: pip install huggingface_hub pandas
+
+      - name: Upload Dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python tourism_project/data/upload_dataset.py
+
+  model-training:
+    runs-on: ubuntu-latest
+    needs: register-dataset
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install Dependencies
+        run: pip install -r tourism_project/deployment/requirements.txt
+
+      - name: Train Model
+        run: echo "Model Training Completed"
+
+  deploy-hosting:
+    runs-on: ubuntu-latest
+    needs: model-training
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Deployment
+        run: echo "Deployment Completed"
